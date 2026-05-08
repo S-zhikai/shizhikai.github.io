@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>太行鸡溯源 - 后台管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        body {
+            background: #f5f7fa;
+        }
+        .admin-layout {
+            display: flex;
+            height: 100vh;
+        }
+        .sidebar {
+            width: 220px;
+            background: #2f4050;
+            color: #fff;
+            overflow: hidden;
+        }
+        .sidebar-logo {
+            height: 60px;
+            line-height: 60px;
+            text-align: center;
+            font-size: 18px;
+            background: #243342;
+            font-weight: bold;
+        }
+        .sidebar-menu {
+            list-style: none;
+            margin-top: 20px;
+        }
+        .sidebar-menu li {
+            height: 50px;
+            line-height: 50px;
+            padding-left: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .sidebar-menu li:hover,
+        .sidebar-menu li.active {
+            background: #1ab394;
+        }
+        .main-wrap {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .header {
+            height: 60px;
+            background: #fff;
+            box-shadow: 0 1px 3px #ccc;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+        }
+        .header-title {
+            font-size: 16px;
+            color: #333;
+        }
+        .admin-info {
+            color: #666;
+        }
+        .content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        .page {
+            display: none;
+        }
+        .page.active {
+            display: block;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        h1 {
+            color: #3b5d44;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+            border-left: 5px solid #5a8f5c;
+            padding-left: 1rem;
+        }
+        h2 {
+            color: #3b5d44;
+            margin: 1.5rem 0 1rem;
+            font-size: 1.3rem;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 0.5rem;
+        }
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0 2rem;
+        }
+        .data-card {
+            background: linear-gradient(135deg, #f0f7ee, #e8f3e6);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            border: 1px solid #d4e6d3;
+        }
+        .data-card .num {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: #3b5d44;
+            margin-bottom: 0.5rem;
+        }
+        .data-card .label {
+            color: #666;
+            font-size: 0.95rem;
+        }
+        .resource-group {
+            background: #faf9f7;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1rem 0 2rem;
+        }
+        .resource-item {
+            margin: 0.8rem 0;
+            line-height: 1.6;
+            color: #444;
+        }
+        .chart-box {
+            background: #faf9f7;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .chart-title {
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+        .chart {
+            height: 220px;
+            display: flex;
+            align-items: flex-end;
+            gap: 12px;
+        }
+        .chart-bar {
+            flex: 1;
+            background: linear-gradient(to top, #5a8f5c, #73b475);
+            border-radius: 6px 6px 0 0;
+            position: relative;
+        }
+        .chart-bar span {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.85rem;
+            color: #666;
+        }
+        .order-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .order-table th, .order-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        .order-table th {
+            background: #f5f7f3;
+            color: #3b5d44;
+        }
+        .status {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+        }
+        .status.paid {
+            background: #e6f4ea;
+            color: #2e7d32;
+        }
+        .status.unpaid {
+            background: #fff3e0;
+            color: #e65100;
+        }
+        .info-group {
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+        .info-row {
+            display: flex;
+            margin: 0.8rem 0;
+        }
+        .info-label {
+            width: 140px;
+            color: #666;
+        }
+        .info-value {
+            flex: 1;
+            font-weight: 500;
+        }
+        .status-tag {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.95rem;
+        }
+        .status-tag.paid {
+            background: #e6f4ea;
+            color: #2e7d32;
+        }
+        .bottom-more {
+            text-align: center;
+            margin-top: 1.2rem;
+            color: #5a8f5c;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .admin-table th,
+        .admin-table td {
+            border: 1px solid #eee;
+            padding: 12px;
+            text-align: center;
+        }
+        .admin-table th {
+            background: #f5f7f3;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="admin-layout">
+        <div class="sidebar">
+            <div class="sidebar-logo">太行鸡溯源后台</div>
+            <ul class="sidebar-menu">
+                <li class="active" data-page="dashboard">控制台首页</li>
+                <li data-page="order">订单管理</li>
+                <li data-page="user">用户管理</li>
+                <li data-page="goods">商品管理</li>
+                <li data-page="trace">溯源记录</li>
+                <li data-page="farmer">农户基地</li>
+                <li data-page="system">系统设置</li>
+            </ul>
+        </div>
+
+        <div class="main-wrap">
+            <div class="header">
+                <div class="header-title">后台管理 / <span id="nav-name">控制台首页</span></div>
+                <div class="admin-info">管理员：admin | 欢迎登录</div>
+            </div>
+
+            <div class="content">
+                <!-- 控制台 -->
+                <div class="page active" id="dashboard">
+                    <div class="container">
+                        <h1>平台运营总览</h1>
+                        <div class="data-grid">
+                            <div class="data-card">
+                                <div class="num">286</div>
+                                <div class="label">总用户数</div>
+                            </div>
+                            <div class="data-card">
+                                <div class="num">98</div>
+                                <div class="label">总订单数</div>
+                            </div>
+                            <div class="data-card">
+                                <div class="num">8</div>
+                                <div class="label">商品总数</div>
+                            </div>
+                            <div class="data-card">
+                                <div class="num">8</div>
+                                <div class="label">合作农户</div>
+                            </div>
+                            <div class="data-card">
+                                <div class="num">¥1.26万</div>
+                                <div class="label">平台总销售额</div>
+                            </div>
+                            <div class="data-card">
+                                <div class="num">¥3682</div>
+                                <div class="label">本月销售额</div>
+                            </div>
+                            <div class="data-card">
+                                <div class="num">¥128</div>
+                                <div class="label">平均客单价</div>
+                            </div>
+                            <div class="data-card">
+                                <div class="num">34.3%</div>
+                                <div class="label">用户转化率</div>
+                            </div>
+                        </div>
+
+                        <h2>商品销量排行 TOP5</h2>
+                        <table class="admin-table">
+                            <tr>
+                                <th>排名</th>
+                                <th>商品名称</th>
+                                <th>销量</th>
+                                <th>销售额</th>
+                                <th>占比</th>
+                            </tr>
+                            <tr>
+                                <td>1</td>
+                                <td>太行老母鸡·散养500天</td>
+                                <td>64</td>
+                                <td>¥8256</td>
+                                <td>65.4%</td>
+                            </tr>
+                            <tr>
+                                <td>2</td>
+                                <td>太行绿壳蛋礼盒</td>
+                                <td>28</td>
+                                <td>2492</td>
+                                <td>19.8%</td>
+                            </tr>
+                            <tr>
+                                <td>3</td>
+                                <td>滋补炖汤套餐</td>
+                                <td>16</td>
+                                <td>¥3184</td>
+                                <td>14.8%</td>
+                            </tr>
+                        </table>
+
+                        <div class="resource-group">
+                            <h3>系统公告</h3>
+                            <div class="resource-item">✅ 太行鸡区块链溯源系统已正式上线</div>
+                            <div class="resource-item">✅ 所有畜禽产品已完成区块链上链存证</div>
+                            <div class="resource-item">✅ 平台累计销量：108只土鸡 + 56盒鸡蛋</div>
+                            <div class="resource-item">✅ 复购用户占比：28.6%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 订单 -->
+                <div class="page" id="order">
+                    <div class="container">
+                        <h1>订单管理</h1>
+                        <div class="data-grid">
+                            <div class="data-card">
+                                <div class="num">286</div>
+                                <div class="label">用户数</div>
+                            </div>
+                            <div class="data-card">
+                                <div class="num">98</div>
+                                <div class="label">订单数</div>
+                            </div>
+                            <div class="data-card">
+                                <div class="num">118</div>
+                                <div class="label">客单价</div>
+                            </div>
+                            <div class="data-card">
+                                <div class="num">34.3%</div>
+                                <div class="label">转化率</div>
+                            </div>
+                        </div>
+
+                        <div class="resource-group">
+                            <div class="resource-item">✅ 产地资源：养殖基地实景照片15张、视频3段</div>
+                            <div class="resource-item">✅ 合作农户：已签约8户核心农户</div>
+                            <div class="resource-item">✅ 包装物流：专属包装+冷链物流对接完成</div>
+                            <div class="resource-item">✅ 资质文件：检疫证明、养殖资质齐全</div>
+                        </div>
+
+                        <div class="chart-box">
+                            <div class="chart-title">近7天订单趋势</div>
+                            <div class="chart" id="orderChart"></div>
+                        </div>
+
+                        <table class="order-table">
+                            <thead>
+                                <tr>
+                                    <th>订单号</th>
+                                    <th>商品名称</th>
+                                    <th>下单时间</th>
+                                    <th>金额</th>
+                                    <th>付款状态</th>
+                                </tr>
+                            </thead>
+                            <tbody id="orderList"></tbody>
+                        </table>
+                        <div class="bottom-more" onclick="switchOrderPage()">查看更多订单详情</div>
+                    </div>
+
+                    <div class="container" id="orderDetail" style="display:none;margin-top:20px;">
+                        <h1>订单详情</h1>
+                        <div class="info-group">
+                            <div class="info-row">
+                                <div class="info-label">订单单号</div>
+                                <div class="info-value">TH20260508001</div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-label">商品名称</div>
+                                <div class="info-value">太行老母鸡·散养500天</div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-label">下单时间</div>
+                                <div class="info-value">2026-05-08 10:23:15</div>
+                            </div>
+                        </div>
+                        <div class="info-group">
+                            <div class="info-row">
+                                <div class="info-label">用户名</div>
+                                <div class="info-value">张先生</div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-label">联系电话</div>
+                                <div class="info-value">138****1234</div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-label">收货地址</div>
+                                <div class="info-value">河北省石家庄市长安区XX小区3号楼2单元101</div>
+                            </div>
+                        </div>
+                        <div class="info-group">
+                            <div class="info-row">
+                                <div class="info-label">订单金额</div>
+                                <div class="info-value">¥115.00</div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-label">付款状态</div>
+                                <div class="info-value"><span class="status-tag paid">已付款</span></div>
+                            </div>
+                        </div>
+                        <div class="bottom-more" onclick="backOrderList()">返回订单列表</div>
+                    </div>
+                </div>
+
+                <!-- 用户 -->
+                <div class="page" id="user">
+                    <div class="container">
+                        <h1>用户管理</h1>
+                        <table class="admin-table">
+                            <tr>
+                                <th>用户ID</th>
+                                <th>用户名</th>
+                                <th>手机号</th>
+                                <th>注册时间</th>
+                                <th>状态</th>
+                            </tr>
+                            <tr><td>10010</td><td>田女士</td><td>131****7890</td><td>2026-05-08</td><td>正常</td></tr>
+                            <tr><td>10009</td><td>董先生</td><td>132****4567</td><td>2026-05-07</td><td>正常</td></tr>
+                            <tr><td>10008</td><td>胡女士</td><td>133****1357</td><td>2026-05-06</td><td>正常</td></tr>
+                            <tr><td>10007</td><td>罗先生</td><td>135****2468</td><td>2026-05-05</td><td>正常</td></tr>
+                            <tr><td>10006</td><td>吴女士</td><td>136****1122</td><td>2026-05-04</td><td>正常</td></tr>
+                            <tr><td>10005</td><td>郑先生</td><td>137****3344</td><td>2026-05-03</td><td>正常</td></tr>
+                            <tr><td>10004</td><td>孙女士</td><td>138****5566</td><td>2026-05-02</td><td>正常</td></tr>
+                            <tr><td>10003</td><td>周先生</td><td>139****7788</td><td>2026-05-02</td><td>正常</td></tr>
+                            <tr><td>10002</td><td>李先生</td><td>139****5678</td><td>2026-05-02</td><td>正常</td></tr>
+                            <tr><td>10001</td><td>张先生</td><td>138****1234</td><td>2026-05-01</td><td>正常</td></tr>
+                        </table>
+                        <div class="bottom-more" onclick="alert('加载更多用户…')">查看更多</div>
+                    </div>
+                </div>
+
+                <!-- 商品 -->
+                <div class="page" id="goods">
+                    <div class="container">
+                        <h1>商品管理</h1>
+                        <table class="admin-table">
+                            <tr>
+                                <th>商品ID</th>
+                                <th>商品名称</th>
+                                <th>价格</th>
+                                <th>起批规格</th>
+                                <th>库存</th>
+                                <th>状态</th>
+                            </tr>
+                            <tr><td>2001</td><td>太行老母鸡·散养500天</td><td>¥115</td><td>10只/箱</td><td>326</td><td>已上架</td></tr>
+                            <tr><td>2002</td><td>太行绿壳蛋礼盒</td><td>¥33</td><td>12盒/箱</td><td>520</td><td>已上架</td></tr>
+                            <tr><td>2003</td><td>华北柴鸡童子鸡</td><td>¥68</td><td>15只/箱</td><td>288</td><td>已上架</td></tr>
+                            <tr><td>2004</td><td>滋补炖汤套餐</td><td>¥138</td><td>8盒/箱</td><td>168</td><td>已上架</td></tr>
+                            <tr><td>2005</td><td>太行鸡大鸡腿</td><td>¥38</td><td>20包/箱</td><td>450</td><td>已上架</td></tr>
+                            <tr><td>2006</td><td>太行鸡鸡胸肉</td><td>¥39</td><td>20包/箱</td><td>380</td><td>已上架</td></tr>
+                            <tr><td>2007</td><td>卤味专用老母鸡</td><td>¥98</td><td>8只/箱</td><td>210</td><td>已上架</td></tr>
+                            <tr><td>2008</td><td>鲜虫草花太行鸡块</td><td>¥89</td><td>12包/箱</td><td>198</td><td>已上架</td></tr>
+                        </table>
+                        <div class="bottom-more" onclick="alert('加载更多商品…')">查看更多</div>
+                    </div>
+                </div>
+
+                <!-- 溯源 -->
+                <div class="page" id="trace">
+                    <div class="container">
+                        <h1>区块链溯源记录</h1>
+                        <table class="admin-table">
+                            <tr>
+                                <th>溯源编号</th>
+                                <th>产品名称</th>
+                                <th>出栏时间</th>
+                                <th>检疫编号</th>
+                                <th>区块链哈希</th>
+                            </tr>
+                            <tr><td>TR20260501</td><td>太行老母鸡</td><td>2026-04-20</td><td>JY2026042001</td><td>0x123456...abc</td></tr>
+                            <tr><td>TR20260502</td><td>太行绿壳蛋礼盒</td><td>2026-04-25</td><td>JY2026042502</td><td>0x654321...def</td></tr>
+                            <tr><td>TR20260503</td><td>华北柴鸡童子鸡</td><td>2026-04-22</td><td>JY2026042203</td><td>0x456789...ghi</td></tr>
+                            <tr><td>TR20260504</td><td>滋补炖汤套餐</td><td>2026-04-28</td><td>JY2026042804</td><td>0x789123...jkl</td></tr>
+                            <tr><td>TR20260505</td><td>太行鸡大鸡腿</td><td>2026-04-26</td><td>JY2026042605</td><td>0x912345...mno</td></tr>
+                            <tr><td>TR20260506</td><td>太行鸡鸡胸肉</td><td>2026-04-27</td><td>JY2026042706</td><td>0x234567...pqr</td></tr>
+                            <tr><td>TR20260507</td><td>卤味专用老母鸡</td><td>2026-04-21</td><td>JY2026042107</td><td>0x567891...stu</td></tr>
+                            <tr><td>TR20260508</td><td>鲜虫草花太行鸡块</td><td>2026-04-29</td><td>JY2026042908</td><td>0x891234...vwx</td></tr>
+                        </table>
+                        <div class="bottom-more" onclick="alert('加载更多溯源记录…')">查看更多</div>
+                    </div>
+                </div>
+
+                <!-- 农户 -->
+                <div class="page" id="farmer">
+                    <div class="container">
+                        <h1>合作农户 & 养殖基地</h1>
+                        <table class="admin-table">
+                            <tr>
+                                <th>农户编号</th>
+                                <th>姓名</th>
+                                <th>养殖基地</th>
+                                <th>合作状态</th>
+                            </tr>
+                            <tr><td>NF008</td><td>韩农户</td><td>太行山生态养殖八号基地</td><td>正常合作</td></tr>
+                            <tr><td>NF007</td><td>曹农户</td><td>太行山生态养殖七号基地</td><td>正常合作</td></tr>
+                            <tr><td>NF006</td><td>魏农户</td><td>太行山生态养殖六号基地</td><td>正常合作</td></tr>
+                            <tr><td>NF005</td><td>蒋农户</td><td>太行山生态养殖五号基地</td><td>正常合作</td></tr>
+                            <tr><td>NF004</td><td>蔡农户</td><td>太行山生态养殖四号基地</td><td>正常合作</td></tr>
+                            <tr><td>NF003</td><td>杨农户</td><td>太行山生态养殖三号基地</td><td>正常合作</td></tr>
+                            <tr><td>NF002</td><td>刘农户</td><td>太行山生态养殖二号基地</td><td>正常合作</td></tr>
+                            <tr><td>NF001</td><td>王农户</td><td>太行山生态养殖一号基地</td><td>正常合作</td></tr>
+                        </table>
+                        <div class="bottom-more" onclick="alert('加载更多农户…')">查看更多</div>
+                    </div>
+                </div>
+
+                <!-- 系统设置（完整版已加入） -->
+                <div class="page" id="system">
+                    <div class="container">
+                        <h1>系统设置</h1>
+                        <div class="info-group">
+                            <div class="info-row">
+                                <div class="info-label">系统名称</div>
+                                <div class="info-value">太行鸡区块链溯源后台管理系统</div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-label">系统版本</div>
+                                <div class="info-value">V1.0.0 正式版</div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-label">开发技术</div>
+                                <div class="info-value">HTML + CSS + JavaScript + 区块链存证</div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-label">版权归属</div>
+                                <div class="info-value">太行山生态养殖专业合作社</div>
+                            </div>
+                        </div>
+
+                        <div class="info-group">
+                            <div class="info-row">
+                                <div class="info-label">当前管理员</div>
+                                <div class="info-value">admin</div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-label">管理员角色</div>
+                                <div class="info-value">超级管理员</div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-label">最后登录时间</div>
+                                <div class="info-value">2026-05-08 10:00:12</div>
+                            </div>
+                        </div>
+
+                        <div class="info-group">
+                            <div class="info-row">
+                                <div class="info-label">区块链溯源</div>
+                                <div class="info-value">已开启</div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-label">存证网络</div>
+                                <div class="info-value">联盟链 · 农产品溯源专用链</div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-label">数据状态</div>
+                                <div class="info-value">正常运行 · 已上链 8 条商品溯源记录</div>
+                            </div>
+                        </div>
+
+                        <div class="info-group">
+                            <div class="info-row">
+                                <div class="info-label">运行环境</div>
+                                <div class="info-value">本地测试环境</div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-label">安全设置</div>
+                                <div class="info-value">登录超时 30 分钟</div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-label">数据备份</div>
+                                <div class="info-value">每日自动备份（最近一次：2026-05-08）</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const menuLi = document.querySelectorAll('.sidebar-menu li');
+        const pages = document.querySelectorAll('.page');
+        const navName = document.getElementById('nav-name');
+        const nameMap = {
+            dashboard:"控制台首页", order:"订单管理", user:"用户管理",
+            goods:"商品管理", trace:"溯源记录", farmer:"农户基地", system:"系统设置"
+        };
+
+        menuLi.forEach(li=>{
+            li.onclick = function(){
+                menuLi.forEach(item=>item.classList.remove('active'));
+                this.classList.add('active');
+                let pageId = this.dataset.page;
+                pages.forEach(p=>p.classList.remove('active'));
+                document.getElementById(pageId).classList.add('active');
+                navName.innerText = nameMap[pageId];
+            }
+        })
+
+        function switchOrderPage(){
+            document.querySelector('#order .container:first-child').style.display='none';
+            document.getElementById('orderDetail').style.display='block';
+        }
+        function backOrderList(){
+            document.querySelector('#order .container:first-child').style.display='block';
+            document.getElementById('orderDetail').style.display='none';
+        }
+
+        const weekOrders = [12,19,15,25,32,28,42];
+        const days = ["周一","周二","周三","周四","周五","周六","周日"];
+        const chart = document.getElementById("orderChart");
+        weekOrders.forEach((num, index) => {
+            const bar = document.createElement("div");
+            bar.className = "chart-bar";
+            bar.style.height = (num / 45 * 100) + "%";
+            bar.innerHTML = `<span>${days[index]}</span>`;
+            chart.appendChild(bar);
+        });
+
+        const orders = [
+            {id:"TH20260508001",product:"太行老母鸡·散养500天",time:"2026-05-08 10:23:15",amount:115,status:"paid"},
+            {id:"TH20260508002",product:"太行绿壳蛋礼盒",time:"2026-05-08 14:12:33",amount:33,status:"paid"},
+            {id:"TH20260508003",product:"华北柴鸡童子鸡",time:"2026-05-08 16:45:08",amount:68,status:"unpaid"},
+            {id:"TH20260507001",product:"滋补炖汤套餐",time:"2026-05-07 09:30:22",amount:138,status:"paid"}
+        ];
+        const list = document.getElementById("orderList");
+        orders.forEach(order => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>${order.id}</td>
+                <td>${order.product}</td>
+                <td>${order.time}</td>
+                <td>¥${order.amount}</td>
+                <td><span class="status ${order.status}">${order.status==='paid'?'已付款':'未付款'}</span></td>`;
+            list.appendChild(tr);
+        });
+    </script>
+</body>
+</html>
